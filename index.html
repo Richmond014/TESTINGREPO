@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Christmas Tree Memories</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .container {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            height: 95vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        h1 {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #fff;
+            font-size: 2.2em;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+            z-index: 100;
+            font-family: 'Georgia', serif;
+            letter-spacing: 2px;
+            white-space: nowrap;
+        }
+
+        .tree-container {
+            position: relative;
+            width: 600px;
+            height: 700px;
+        }
+
+        /* Modern minimalist tree */
+        .tree {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 200px solid transparent;
+            border-right: 200px solid transparent;
+            border-bottom: 500px solid #2d5f3f;
+            filter: drop-shadow(0 10px 40px rgba(45, 95, 63, 0.4));
+        }
+
+        .tree::before {
+            content: '';
+            position: absolute;
+            bottom: -500px;
+            left: -180px;
+            width: 0;
+            height: 0;
+            border-left: 180px solid transparent;
+            border-right: 180px solid transparent;
+            border-bottom: 400px solid rgba(61, 145, 96, 0.8);
+        }
+
+        .trunk {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 60px;
+            background: linear-gradient(to bottom, #6d4c41, #4e342e);
+            border-radius: 4px;
+        }
+
+        .star {
+            position: absolute;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 70px;
+            filter: drop-shadow(0 0 30px #ffd700);
+            animation: sparkle 2s ease-in-out infinite;
+            z-index: 10;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { 
+                opacity: 1; 
+                transform: translateX(-50%) scale(1) rotate(0deg);
+            }
+            50% { 
+                opacity: 0.8; 
+                transform: translateX(-50%) scale(1.15) rotate(15deg);
+            }
+        }
+
+        /* Organized polaroid grid */
+        .polaroid-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .polaroid-wrapper {
+            position: absolute;
+            perspective: 1500px;
+            pointer-events: all;
+        }
+
+        .string {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            width: 2px;
+            height: 40px;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.1), rgba(200,200,200,0.6));
+            transform: translateX(-50%);
+        }
+
+        .polaroid {
+            position: relative;
+            width: 130px;
+            height: 150px;
+            transform-style: preserve-3d;
+            transition: all 0.7s ease;
+            cursor: pointer;
+        }
+
+        .polaroid:hover {
+            transform: scale(1.05);
+        }
+
+        .polaroid.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.92);
+            z-index: 999;
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .overlay.active {
+            display: flex;
+        }
+
+        .lightbox-container {
+            position: relative;
+            max-width: 90vw;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .lightbox-image {
+            max-width: 100%;
+            max-height: 80vh;
+            object-fit: contain;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            border-radius: 8px;
+        }
+
+        .lightbox-info {
+            background: white;
+            padding: 15px 30px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .lightbox-name {
+            font-family: 'Brush Script MT', 'Lucida Handwriting', cursive;
+            font-size: 32px;
+            color: #c41e3a;
+            margin-bottom: 5px;
+        }
+
+        .lightbox-label {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .lightbox-download {
+            background: #c41e3a;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(196, 30, 58, 0.4);
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .lightbox-download:hover {
+            background: #a01828;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(196, 30, 58, 0.6);
+        }
+
+        .close-hint {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: white;
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        .polaroid-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            background: #ffffff;
+            padding: 10px 10px 35px 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border-radius: 2px;
+        }
+
+        /* Photo front (will show when flipped) */
+        .polaroid-front {
+            transform: rotateY(180deg);
+        }
+
+        /* Name back (shows first) */
+        .polaroid-back {
+            transform: rotateY(0deg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
+            padding: 20px;
+        }
+
+        .photo-container {
+            width: 100%;
+            height: 100px;
+            background: #e0e0e0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: #bbb;
+            position: relative;
+        }
+
+        .photo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .download-btn {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            padding: 5px 8px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: all 0.2s;
+            z-index: 10;
+        }
+
+        .download-btn:hover {
+            background: #fff;
+            transform: scale(1.05);
+        }
+
+        .photo-label {
+            position: absolute;
+            bottom: 8px;
+            left: 10px;
+            right: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 10px;
+            color: #555;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .name-text {
+            font-family: 'Brush Script MT', 'Lucida Handwriting', cursive;
+            font-size: 32px;
+            color: #c41e3a;
+            text-align: center;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+            margin-bottom: 8px;
+        }
+
+        .back-label {
+            font-size: 11px;
+            color: #888;
+            font-style: italic;
+        }
+
+        /* Organized positioning - symmetrical tree layout with more spacing */
+        /* Top row (2 photos) */
+        .polaroid-wrapper:nth-child(1) { top: 130px; left: 50%; margin-left: -180px; }
+        .polaroid-wrapper:nth-child(2) { top: 130px; left: 50%; margin-left: 50px; }
+
+        /* Second row (2 photos) */
+        .polaroid-wrapper:nth-child(3) { top: 270px; left: 50%; margin-left: -230px; }
+        .polaroid-wrapper:nth-child(4) { top: 270px; left: 50%; margin-left: 100px; }
+
+        /* Third row (2 photos) */
+        .polaroid-wrapper:nth-child(5) { top: 410px; left: 50%; margin-left: -280px; }
+        .polaroid-wrapper:nth-child(6) { top: 410px; left: 50%; margin-left: 150px; }
+
+        /* Bottom row (2 photos) */
+        .polaroid-wrapper:nth-child(7) { top: 550px; left: 50%; margin-left: -330px; }
+        .polaroid-wrapper:nth-child(8) { top: 550px; left: 50%; margin-left: 200px; }
+
+        /* Varied sway timing */
+        .polaroid-wrapper:nth-child(1) .polaroid { animation-delay: 0s; }
+        .polaroid-wrapper:nth-child(2) .polaroid { animation-delay: -1s; }
+        .polaroid-wrapper:nth-child(3) .polaroid { animation-delay: -2s; }
+        .polaroid-wrapper:nth-child(4) .polaroid { animation-delay: -0.5s; }
+        .polaroid-wrapper:nth-child(5) .polaroid { animation-delay: -1.5s; }
+        .polaroid-wrapper:nth-child(6) .polaroid { animation-delay: -2.5s; }
+        .polaroid-wrapper:nth-child(7) .polaroid { animation-delay: -3s; }
+        .polaroid-wrapper:nth-child(8) .polaroid { animation-delay: -0.8s; }
+
+        /* Subtle snow */
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            animation: fall linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Lights on tree */
+        .lights {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: twinkle 1.5s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 1; box-shadow: 0 0 10px currentColor; }
+            50% { opacity: 0.3; box-shadow: 0 0 5px currentColor; }
+        }
+
+        .light1 { bottom: 450px; left: 50%; margin-left: -80px; background: #ff6b6b; animation-delay: 0s; }
+        .light2 { bottom: 400px; left: 50%; margin-left: 60px; background: #4ecdc4; animation-delay: 0.5s; }
+        .light3 { bottom: 350px; left: 50%; margin-left: -100px; background: #ffe66d; animation-delay: 1s; }
+        .light4 { bottom: 300px; left: 50%; margin-left: 90px; background: #a8e6cf; animation-delay: 1.5s; }
+        .light5 { bottom: 250px; left: 50%; margin-left: -120px; background: #ff8b94; animation-delay: 0.3s; }
+        .light6 { bottom: 200px; left: 50%; margin-left: 110px; background: #ffd3b6; animation-delay: 0.8s; }
+        .light7 { bottom: 150px; left: 50%; margin-left: -140px; background: #dcedc1; animation-delay: 1.2s; }
+        .light8 { bottom: 100px; left: 50%; margin-left: 130px; background: #a8e6cf; animation-delay: 1.8s; }
+    </style>
+</head>
+<body>
+    <div class="overlay" id="overlay" onclick="closeFullView()">
+        <div class="close-hint">Click anywhere or press ESC to close</div>
+        <div class="lightbox-container" onclick="event.stopPropagation()">
+            <img id="lightboxImage" class="lightbox-image" src="" alt="">
+            <div class="lightbox-info">
+                <div class="lightbox-name" id="lightboxName"></div>
+                <div class="lightbox-label" id="lightboxLabel"></div>
+                <button class="lightbox-download" onclick="downloadCurrentImage()">⬇️ Download Photo</button>
+            </div>
+        </div>
+    </div>
+    <h1>🎄 MERRY CHRISTMAS EVERYONE!!!🎄</h1>
+    
+    <div class="container">
+        <div class="tree-container">
+            <div class="star">⭐</div>
+            
+            <!-- Tree structure -->
+            <div class="tree">
+                <div class="lights light1"></div>
+                <div class="lights light2"></div>
+                <div class="lights light3"></div>
+                <div class="lights light4"></div>
+                <div class="lights light5"></div>
+                <div class="lights light6"></div>
+                <div class="lights light7"></div>
+                <div class="lights light8"></div>
+            </div>
+            <div class="trunk"></div>
+
+            <!-- Polaroid grid -->
+            <div class="polaroid-grid">
+                <!-- Polaroid 1 -->
+                <div class="polaroid-wrapper">
+                    <div class="string"></div>
+                    <div class="polaroid" onclick="flipCard(this)">
+                        <div class="polaroid-face polaroid-back">
+                            <div class="name-text">JP</div>
+                            <div class="back-label">Click to reveal</div>
+                        </div>
+                        <div class="polaroid-face polaroid-front">
+                            <div class="photo-container">
+                                <img src="images/JP.jpg" alt="JP">
+                                <button class="download-btn" onclick="downloadImage(event, 'images/JP.jpg', 'JP')">⬇️</button>
+                            </div>
+                            <div class="photo-label">MERRY XMAS BOSSING</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Polaroid 2 -->
+                <div class="polaroid-wrapper">
+                    <div class="string"></div>
+                    <div class="polaroid" onclick="flipCard(this)">
+                        <div class="polaroid-face polaroid-back">
+                            <div class="name-text">DAISY</div>
+                            <div class="back-label">Click to reveal</div>
+                        </div>
+                        <div class="polaroid-face polaroid-front">
+                            <div class="photo-container">
+                                <img src="images/DAISY.jpg" alt="DAISY">
+                                <button class="download-btn" onclick="downloadImage(event, 'images/DAISY.jpg', 'DAISY')">⬇️</button>
+                            </div>
+                            <div class="photo-label">MERRY XMASSS DAISYYY</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Polaroid 3 -->
+                <div class="polaroid-wrapper">
+                    <div class="string"></div>
+                    <div class="polaroid" onclick="flipCard(this)">
+                        <div class="polaroid-face polaroid-back">
+                            <div class="name-text">MAIMAI</div>
+                            <div class="back-label">Click to reveal</div>
+                        </div>
+                        <div class="polaroid-face polaroid-front">
+                            <div class="photo-container">
+                                <img src="images/MAIMAI.jpg" alt="MAIMAI">
+                                <button class="download-btn" onclick="downloadImage(event, 'images/MAIMAI.jpg', 'MAIMAI')">⬇️</button>
+                            </div>
+                            <div class="photo-label">MERRY CHRISTMAS MAIMAIIII</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Polaroid 4 -->
+                <div class="polaroid-wrapper">
+                    <div class="string"></div>
+                    <div class="polaroid" onclick="flipCard(this)">
+                        <div class="polaroid-face polaroid-back">
+                            <div class="name-text">IZA</div>
+                            <div class="back-label">Click to reveal</div>
+                        </div>
+                        <div class="polaroid-face polaroid-front">
+                            <div class="photo-container">
+                                <img src="images/IZA.jpg" alt="IZA">
+                                <button class="download-btn" onclick="downloadImage(event, 'images/IZA.jpg', 'IZA')">⬇️</button>
+                            </div>
+                            <div class="photo-label">MERRY CHRISTMAS IZAAAA</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Polaroid 5 -->
+                <div class="polaroid-wrapper">
+                    <div class="string"></div>
+                    <div class="polaroid" onclick="flipCard(this)">
+                        <div class="polaroid-face polaroid-back">
+                            <div class="name-text">GAB</div>
+                            <div class="back-label">Click to reveal</div>
+                        </div>
+                        <div class="polaroid-face polaroid-front">
+                            <div class="photo-container">
+                                <img src="images/GABGAB.png" alt="GAB">
+                                <button class="download-btn" onclick="downloadImage(event, 'images/GABGAB.png', 'GAB')">⬇️</button>
+                            </div>
+                            <div class="photo-label">MERRY XMAS GABOOMZS</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Polaroid 6 -->
+                <div class="polaroid-wrapper">
+                    <div class="string"></div>
+                    <div class="polaroid" onclick="flipCard(this)">
+                        <div class="polaroid-face polaroid-back">
+                            <div class="name-text">Flo</div>
+                            <div class="back-label">Click to reveal</div>
+                        </div>
+                        <div class="polaroid-face polaroid-front">
+                            <div class="photo-container">
+                                <img src="images/FLO.jpg" alt="Flo">
+                                <button class="download-btn" onclick="downloadImage(event, 'images/FLO.jpg', 'Flo')">⬇️</button>
+                            </div>
+                            <div class="photo-label">MERRY CHRISTMAS OLFIEE</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Polaroid 7 -->
+                <div class="polaroid-wrapper">
+                    <div class="string"></div>
+                    <div class="polaroid" onclick="flipCard(this)">
+                        <div class="polaroid-face polaroid-back">
+                            <div class="name-text">Von</div>
+                            <div class="back-label">Click to reveal</div>
+                        </div>
+                        <div class="polaroid-face polaroid-front">
+                            <div class="photo-container">
+                                <img src="images/VONVON.jpg" alt="Von">
+                                <button class="download-btn" onclick="downloadImage(event, 'images/VONVON.jpg', 'Von')">⬇️</button>
+                            </div>
+                            <div class="photo-label">MERRY CHRISTMAS VONVONITS</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Polaroid 8 -->
+                <div class="polaroid-wrapper">
+                    <div class="string"></div>
+                    <div class="polaroid" onclick="flipCard(this)">
+                        <div class="polaroid-face polaroid-back">
+                            <div class="name-text">Ken</div>
+                            <div class="back-label">Click to reveal</div>
+                        </div>
+                        <div class="polaroid-face polaroid-front">
+                            <div class="photo-container">
+                                <img src="images/NEK.jpg" alt="Ken">
+                                <button class="download-btn" onclick="downloadImage(event, 'images/NEK.jpg', 'Ken')">⬇️</button>
+                            </div>
+                            <div class="photo-label">Merry Christmas Nek!</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentImageUrl = '';
+        let currentImageName = '';
+
+        // Flip card and show full image
+        function flipCard(card) {
+            // Get the image info from this card
+            const img = card.querySelector('.polaroid-front img');
+            const name = card.querySelector('.name-text').textContent;
+            const label = card.querySelector('.photo-label').textContent;
+            
+            // If not flipped yet, flip it first
+            if (!card.classList.contains('flipped')) {
+                card.classList.add('flipped');
+                // Wait for flip animation, then show lightbox
+                setTimeout(() => {
+                    showLightbox(img.src, name, label);
+                }, 700);
+            } else {
+                // Already flipped, show lightbox immediately
+                showLightbox(img.src, name, label);
+            }
+        }
+
+        // Show full-size image in lightbox
+        function showLightbox(imageUrl, name, label) {
+            currentImageUrl = imageUrl;
+            currentImageName = name;
+            
+            document.getElementById('lightboxImage').src = imageUrl;
+            document.getElementById('lightboxName').textContent = name;
+            document.getElementById('lightboxLabel').textContent = label;
+            document.getElementById('overlay').classList.add('active');
+        }
+
+        // Close lightbox
+        function closeFullView() {
+            document.getElementById('overlay').classList.remove('active');
+        }
+
+        // Download current image
+        function downloadCurrentImage() {
+            downloadImage(event, currentImageUrl, currentImageName);
+        }
+
+        // Close on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeFullView();
+            }
+        });
+
+        // Download image function
+        function downloadImage(event, imageUrl, name) {
+            event.stopPropagation();
+            
+            fetch(imageUrl)
+                .then(response => response.blob())
+                .then(blob => {
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${name}_photo.jpg`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                })
+                .catch(err => {
+                    console.error('Download failed:', err);
+                    alert('Could not download image. Please try right-clicking and selecting "Save Image As"');
+                });
+        }
+
+        // Subtle snowfall
+        function createSnowflake() {
+            const snowflake = document.createElement('div');
+            snowflake.classList.add('snowflake');
+            snowflake.innerHTML = '❄';
+            snowflake.style.left = Math.random() * 100 + '%';
+            snowflake.style.animationDuration = Math.random() * 3 + 8 + 's';
+            snowflake.style.opacity = Math.random() * 0.5 + 0.3;
+            
+            document.body.appendChild(snowflake);
+            
+            setTimeout(() => {
+                snowflake.remove();
+            }, 11000);
+        }
+
+        setInterval(createSnowflake, 500);
+    </script>
+</body>
+</html>
